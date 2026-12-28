@@ -1,0 +1,9 @@
+Stockfish 19 Lite (én tråd), uendret fra utgivelsen v19.0.2 av Stockfish.js.
+
+Stockfish er et eget program som sjakksiden starter i en egen tråd og sender tekstmeldinger til.
+Lisens: GNU General Public License versjon 3, se Copying.txt. Bidragsytere: se AUTHORS.
+
+Kildekode for akkurat denne utgaven:
+https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+Ferdige filer: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2
+Opphav: https://github.com/official-stockfish/Stockfish
