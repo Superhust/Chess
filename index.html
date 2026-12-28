@@ -625,9 +625,11 @@ const SIG='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',ICE=[{urls:'stun:
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join('');
 function Sock(id,token,h){const s={id,open:false,dead:false};let ws;try{ws=new WebSocket(SIG+'&id='+id+'&token='+token)}catch(e){s.dead=true;return s}
  const hb=setInterval(()=>{if(s.open)ws.send('{"type":"HEARTBEAT"}')},5000);
- ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type=='OPEN'){s.open=true;h.open&&h.open()}else if(m.type=='ID-TAKEN'){s.taken=true;s.close();h.taken&&h.taken()}else if(m.type!='HEARTBEAT')h.msg&&h.msg(m)};
+ /* Kobler vi oss på igjen før den gamle koblingen er ryddet bort, sender serveren ikke OPEN. Da regnes stillhet som klart. */
+ const klar=()=>{if(s.open||s.dead)return;clearTimeout(ti);s.open=true;h.open&&h.open()};let ti=0;ws.onopen=()=>{ti=setTimeout(klar,2500)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type=='OPEN')klar();else if(m.type=='ERROR'){s.close();h.lost&&h.lost()}else if(m.type=='ID-TAKEN'){s.taken=true;s.close();h.taken&&h.taken()}else if(m.type!='HEARTBEAT')h.msg&&h.msg(m)};
  ws.onclose=ws.onerror=()=>{if(s.dead)return;s.dead=true;s.open=false;clearInterval(hb);h.lost&&h.lost()};
- s.send=(type,dst,payload)=>{if(s.open)ws.send(JSON.stringify({type,dst,payload}))};s.close=()=>{s.dead=true;s.open=false;clearInterval(hb);try{ws.close(1000,'slutt')}catch(e){}};return s}
+ s.send=(type,dst,payload)=>{if(s.open)ws.send(JSON.stringify({type,dst,payload}))};s.close=()=>{clearTimeout(ti);s.dead=true;s.open=false;clearInterval(hb);try{ws.close(1000,'slutt')}catch(e){}};return s}
 let N=null,Q=null; /* N = koblingen til motspilleren, Q = køen når vi leter etter noen */
 const P2P={set(o){send({t:'s',d:o});keepRoom();return Promise.resolve()}};
 const send=o=>{if(N&&N.ch&&N.ch.readyState=='open')try{N.ch.send(JSON.stringify(o))}catch(e){}};
