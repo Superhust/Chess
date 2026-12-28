@@ -4,6 +4,7 @@ Gratis sjakk i nettleseren. Ingen konto og ingen reklame.
 
 - Spill mot en venn med en lenke, finn en motspiller, eller del skjerm
 - Ni trenere og en datamaskin med fem nivåer
+- Lær åpninger: ti åpninger med piler på brettet, og prøv uten piler etterpå
 - Sjakkoppgaver: matt i ett, to og tre trekk
 - Rating med graf, lagret bare på enheten din
 - Ferdige meldinger til motspilleren, ingen fri chat
