@@ -685,7 +685,8 @@ const VT={},SIGF='Får ikke kontakt med tilkoblingstjenesten. Sjekk nettet, elle
 function vent(k){VT.k=k;VT.t=Date.now();$('vent').hidden=false;$('vlink').hidden=k!='link';$('vja').hidden=k!='bli';$('vdel').hidden=k!='link'||!navigator.share;$('vkop').hidden=k!='link';ventStatus()}
 function ventStatus(){if($('vent').hidden)return;const k=VT.k;$('vh').textContent=k=='link'?'Inviter en venn':k=='leter'?'Leter etter motspiller…':'Du er invitert til sjakk';
  $('vp').textContent=k=='link'?'Send lenken til vennen din. Partiet starter når lenken åpnes. La denne siden stå åpen imens.':k=='leter'?'Du kobles til den neste som søker med samme tid: '+tName(tcOf(cfg.t))+'. La siden stå åpen.':k=='bli'?'Vennen din venter på deg.':N&&N.full?'Partiet har allerede to spillere. Be vennen din om en ny lenke.':!NT.ok&&N&&Date.now()-N.born>12000?SIGF:N&&Date.now()-N.born>12000?'Vennen din er ikke på siden akkurat nå. Be vennen din åpne sjakksiden igjen. Jeg fortsetter å prøve.':'Kobler til…';if((k=='link'||k=='leter')&&!NT.ok&&Date.now()-(VT.t||0)>12000)$('vp').textContent=SIGF}
-const lenke=()=>location.origin+location.pathname+'#p='+N.id;
+const UTG=6,lenke=()=>location.origin+location.pathname+'?v='+UTG+'#p='+N.id; /* UTG økes ved nye versjoner, så lenken aldri åpner en gammel lagret side */
+addEventListener('hashchange',()=>{if(/^#p=/.test(location.hash))location.reload()});
 function invite(c,t){room({host:true,id:rid(16),tc:t,c});$('vlink').value=lenke();vent('link');keepRoom()}
 const flash=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1800)};
 $('vdel').onclick=()=>navigator.share({text:'Vil du spille sjakk med meg?',url:lenke()}).catch(()=>{});
